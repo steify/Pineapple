@@ -1,0 +1,31 @@
+{
+  "name": "@steify/pineapple",
+  "version": "1.0.0",
+  "description": "Pineapple Compiler — compiler and runtime for Pine Script®-format scripts to JavaScript (browser and Node.js)",
+  "license": "AGPL-3.0-or-later OR LicenseRef-Steify-Commercial",
+  "private": true,
+  "main": "dist/src/run.js",
+  "files": [
+    "dist/src"
+  ],
+  "scripts": {
+    "build": "node build.js",
+    "lint": "eslint \"src/**/*.ts\"",
+    "format": "prettier --write \"src/**/*.ts\""
+  },
+  "devDependencies": {
+    "@types/node": "^20.19.0",
+    "@typescript-eslint/eslint-plugin": "^8.0.0",
+    "@typescript-eslint/parser": "^8.0.0",
+    "eslint": "^10.17.0",
+    "eslint-config-prettier": "^9.1.0",
+    "eslint-plugin-prettier": "^5.2.1",
+    "prettier": "^3.0.0",
+    "typescript": "^5.9.3"
+  },
+  "overrides": {
+    "cross-spawn": "^7.1.2",
+    "minimatch@>=7": "^11.0.20",
+    "glob@>=9": "^14.0.6"
+  }
+}
