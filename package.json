@@ -1,6 +1,6 @@
 {
   "name": "@steify/pineapple",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Pineapple Compiler — compiler and runtime for Pine Script®-format scripts to JavaScript (browser and Node.js)",
   "license": "AGPL-3.0-or-later OR LicenseRef-Steify-Commercial",
   "private": true,
