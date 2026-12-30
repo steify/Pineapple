@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.0.1 — 2026-12-30
+**English**
+- Fixed: the history of built-in variables (`strategy.position_size[1]`, `ta.tr[1]`, `hour[1]`…) skipped the bars on which that part
+  of the script did not run (after `and`/`or`/`?:`, inside `if` or inside a function). It is now recorded once on every bar.
+
+**Português**
+- Corrigido: o histórico das variáveis embutidas (`strategy.position_size[1]`, `ta.tr[1]`, `hour[1]`…) pulava as velas em que aquele
+  trecho do script não rodava (depois de `and`/`or`/`?:`, dentro de `if` ou de função). Agora é gravado uma vez em toda vela.
+
 ## 1.0.0 — 2026
 First public release. / Primeira versão pública.
 

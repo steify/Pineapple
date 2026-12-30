@@ -362,6 +362,23 @@ class Ctx {
     s.set(v);
     return s.get(Math.trunc(k));
   }
+  /* histórico de variável embutida: vs grava o valor da vela (uma vez, no fim do script); vh lê x[k] */
+  vs(S, name) {
+    let v;
+    try {
+      v = V(this, name);
+    } catch (e) {
+      /* não suportada: o erro aparece só se o script chegar a usá-la */
+      if (e instanceof Unsupported) return;
+      throw e;
+    }
+    ser(S, S.s, 'v:' + name).set(v);
+  }
+  vh(S, name, k) {
+    const i = Math.trunc(k),
+      v = V(this, name);
+    return i === 0 ? v : ser(S, S.s, 'v:' + name).get(i);
+  }
   eq(a, b) {
     return a === b;
   }

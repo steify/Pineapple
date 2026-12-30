@@ -221,6 +221,10 @@ function compile(
     }
     if (n.k === 'Index') {
       n.id = nextId++;
+      /* (x)[1] é o mesmo que x[1] */
+      let inner = n.obj;
+      while (inner.k === 'Paren') inner = inner.expr;
+      if (inner.k === 'Ident' || inner.k === 'Member') n.obj = inner;
       if (
         n.obj.k === 'Ident' &&
         n.obj.ref &&
@@ -302,7 +306,15 @@ function compile(
           const d = e.obj.ref.decl;
           return `R.sg(S, ${boxOf(d, cx)}.s, ${vkey(d, e.obj.name)}, ${k})`;
         }
-        return `R.th(S, ${cx.box}.s, ${e.id}, ${expr(e.obj, cx)}, ${k})`;
+        const obj = expr(e.obj, cx);
+        /* variável embutida (strategy.position_size[1], ta.tr[1]…): o histórico é gravado uma vez por vela no fim do script
+           (histJs), mesmo que este ponto não rode em todas (depois de "and", dentro de if ou de função) */
+        const bv = /^R\.V\(("[^"]+")\)$/.exec(obj);
+        if (bv) {
+          e.histVar = JSON.parse(bv[1]);
+          return `R.vh(S, ${bv[1]}, ${k})`;
+        }
+        return `R.th(S, ${cx.box}.s, ${e.id}, ${obj}, ${k})`;
       }
       case 'Unary':
         return e.op === 'not'
@@ -942,6 +954,29 @@ function compile(
     .map(funcJs)
     .join('\n');
   const mainBody = stmts(prog.body, gcx, '  ');
+  /* gravação do histórico das variáveis embutidas usadas com [] nestes nós e nas funções que eles chamam */
+  const histJs = (nodes) => {
+    const names = new Set(),
+      seen = new Set();
+    const visit = (x) =>
+      walk(x, (n) => {
+        if (n.k === 'Index' && n.histVar) names.add(n.histVar);
+        if (n.k !== 'Call') return;
+        const f =
+          n.callee.k === 'Ident'
+            ? asFunc(n.callee.name)
+            : n.callee.k === 'Member'
+              ? methods.get(n.callee.prop)
+              : null;
+        for (const d of f || [])
+          if (!seen.has(d)) {
+            seen.add(d);
+            visit(d);
+          }
+      });
+    visit(nodes);
+    return [...names].map((n) => `  R.vs(S, ${J(n)});\n`).join('');
+  };
 
   /* fatias para request.security: comandos globais de que a expressão depende (ponto fixo para trás) */
   const reads = (n) => {
@@ -1025,7 +1060,8 @@ function compile(
     /* comandos locais da função: o estado da função ($$st) é o próprio estado da fatia (ids são únicos no script) */
     const fcx = sc.func ? { box: '$$st', inFunc: sc.func, sec: true } : cx;
     const loc = sc.localBody.length ? `  const $$st = S;\n${stmts(sc.localBody, fcx, '  ')}\n` : '';
-    return `function (S, R, cap) {\n${defs}\n${sc.caps.map((n, i) => `  let $${n} = cap[${i}];`).join('\n')}\n${stmts(body, cx, '  ')}\n${loc}  return ${expr(sc.expr, sc.localBody.length ? fcx : cx)};\n}`;
+    const ret = expr(sc.expr, sc.localBody.length ? fcx : cx);
+    return `function (S, R, cap) {\n${defs}\n${sc.caps.map((n, i) => `  let $${n} = cap[${i}];`).join('\n')}\n${stmts(body, cx, '  ')}\n${loc}  const $$r = ${ret};\n${histJs([body, sc.localBody, sc.expr])}  return $$r;\n}`;
   });
 
   const typeJs = [...types.values()]
@@ -1034,7 +1070,7 @@ function compile(
         `${J(t.name)}: { name: ${J(t.name)}, fields: [${t.fields.map((f) => J(f.name)).join(', ')}], defaults: () => [${t.fields.map((f) => (f.default ? expr(f.default, gcx) : 'NaN')).join(', ')}] }`,
     )
     .join(',\n');
-  const js = `'use strict';\nconst TYPES = {\n${typeJs}\n};\nfunction main(S, R) {\n${defs}\n${mainBody}\n}\nconst SEC = [\n${secJs.join(',\n')}\n];\nreturn { main, SEC };`;
+  const js = `'use strict';\nconst TYPES = {\n${typeJs}\n};\nfunction main(S, R) {\n${defs}\n${mainBody}\n${histJs(prog.body)}}\nconst SEC = [\n${secJs.join(',\n')}\n];\nreturn { main, SEC };`;
   const enumMeta = {};
   for (const st of prog.body)
     if (st.k === 'EnumDecl')
