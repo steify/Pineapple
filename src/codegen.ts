@@ -632,7 +632,13 @@ function compile(
       const localReads = (n) => {
         const out = new Set();
         walk(n, (x) => {
-          if (x.k === 'Ident' && x.ref && x.ref.kind === 'var' && isLocal(x.ref.decl)) out.add(x.ref.decl);
+          if (
+            x.k === 'Ident' &&
+            x.ref &&
+            x.ref.kind === 'var' &&
+            isLocal(x.ref.decl)
+          )
+            out.add(x.ref.decl);
         });
         return out;
       };
@@ -669,7 +675,10 @@ function compile(
           if (
             x.k === 'Ident' &&
             x.ref &&
-            (x.ref.kind === 'param' || (x.ref.kind === 'var' && isLocal(x.ref.decl) && !wrote.has(x.ref.decl))) &&
+            (x.ref.kind === 'param' ||
+              (x.ref.kind === 'var' &&
+                isLocal(x.ref.decl) &&
+                !wrote.has(x.ref.decl))) &&
             funcOfNode.has(x.ref.decl) &&
             !caps.includes(x.name)
           )
@@ -1053,13 +1062,22 @@ function compile(
       );
     const cx = { box: 'S', sec: true };
     walk(sc.localBody, (n) => {
-      if (n.k === 'Call' && /^request\.security(_lower_tf)?$/.test(dotted(n.callee))) hasSec = true;
+      if (
+        n.k === 'Call' &&
+        /^request\.security(_lower_tf)?$/.test(dotted(n.callee))
+      )
+        hasSec = true;
     });
     if (hasSec)
-      throw new CompileError('request.security dentro de request.security (ainda não suportado)', sc.node);
+      throw new CompileError(
+        'request.security dentro de request.security (ainda não suportado)',
+        sc.node,
+      );
     /* comandos locais da função: o estado da função ($$st) é o próprio estado da fatia (ids são únicos no script) */
     const fcx = sc.func ? { box: '$$st', inFunc: sc.func, sec: true } : cx;
-    const loc = sc.localBody.length ? `  const $$st = S;\n${stmts(sc.localBody, fcx, '  ')}\n` : '';
+    const loc = sc.localBody.length
+      ? `  const $$st = S;\n${stmts(sc.localBody, fcx, '  ')}\n`
+      : '';
     const ret = expr(sc.expr, sc.localBody.length ? fcx : cx);
     return `function (S, R, cap) {\n${defs}\n${sc.caps.map((n, i) => `  let $${n} = cap[${i}];`).join('\n')}\n${stmts(body, cx, '  ')}\n${loc}  const $$r = ${ret};\n${histJs([body, sc.localBody, sc.expr])}  return $$r;\n}`;
   });

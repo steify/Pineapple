@@ -1144,9 +1144,13 @@ function V(R, name) {
     case 'chart.fg_color':
       return R.run.chartFg || '#D1D4DC';
     case 'chart.left_visible_bar_time':
-      return R.run.visL != null && isFinite(R.run.visL) ? R.run.visL : R.firstTime;
+      return R.run.visL != null && isFinite(R.run.visL)
+        ? R.run.visL
+        : R.firstTime;
     case 'chart.right_visible_bar_time':
-      return R.run.visR != null && isFinite(R.run.visR) ? R.run.visR : R.lastTime;
+      return R.run.visR != null && isFinite(R.run.visR)
+        ? R.run.visR
+        : R.lastTime;
   }
   if (name.startsWith('strategy.'))
     return STRAT.CONST.test(name) ? STRAT.V(null, name) : STRAT.V(R, name);
@@ -1190,7 +1194,8 @@ function V(R, name) {
     return (R.bar.time + R.tfMs) % 864e5 === 0;
   }
   if (name === 'session.ismarket') return true;
-  if (name === 'session.ispremarket' || name === 'session.ispostmarket') return false;
+  if (name === 'session.ispremarket' || name === 'session.ispostmarket')
+    return false;
   /* constantes de enumeração (plot.style_line, shape.circle, alert.freq_all, position.top_right…): o próprio nome */
   if (
     /^(plot|shape|size|location|position|alert|extend|xloc|yloc|line|label|text|font|order|scale|display|format|barmerge|hline|currency|dividends|earnings|splits|adjustment|backadjustment|settlement_as_close|session|dayofweek)\./.test(

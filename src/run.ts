@@ -37,17 +37,21 @@ const W0 = 4 * 864e5; /* 05/01/1970 foi segunda */
 const periodKey = (t, tf) => {
   const s = String(tf).toUpperCase();
   let m;
-  if ((m = /^(\d*)W$/.exec(s))) return Math.floor((t - W0) / ((+m[1] || 1) * 6048e5));
+  if ((m = /^(\d*)W$/.exec(s)))
+    return Math.floor((t - W0) / ((+m[1] || 1) * 6048e5));
   if ((m = /^(\d*)M$/.exec(s))) {
     const d = new Date(t);
-    return Math.floor((d.getUTCFullYear() * 12 + d.getUTCMonth()) / (+m[1] || 1));
+    return Math.floor(
+      (d.getUTCFullYear() * 12 + d.getUTCMonth()) / (+m[1] || 1),
+    );
   }
   return Math.floor(t / TFMS(s));
 };
 const periodStart = (t, tf) => {
   const s = String(tf).toUpperCase();
   let m;
-  if ((m = /^(\d*)W$/.exec(s))) return periodKey(t, s) * (+m[1] || 1) * 6048e5 + W0;
+  if ((m = /^(\d*)W$/.exec(s)))
+    return periodKey(t, s) * (+m[1] || 1) * 6048e5 + W0;
   if ((m = /^(\d*)M$/.exec(s))) {
     const k = periodKey(t, s) * (+m[1] || 1);
     return Date.UTC(Math.floor(k / 12), k % 12, 1);
@@ -455,7 +459,8 @@ class Ctx {
   timeCloseOf(tf) {
     const s = String(tf || this.tf).toUpperCase();
     const st = this.timeOf(tf);
-    if (/^\d*M$/.test(s)) return periodStart(st + (+s.slice(0, -1) || 1) * 31 * 864e5 + 864e5, s);
+    if (/^\d*M$/.test(s))
+      return periodStart(st + (+s.slice(0, -1) || 1) * 31 * 864e5 + 864e5, s);
     return st + TFMS(s);
   }
   timeOf(tf) {
