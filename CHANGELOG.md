@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.0.3 — 2026-12-31
+**English**
+- `str.tostring(price, str.tostring(syminfo.mintick))`: the price is written with the symbol's decimals. The tick size used as a
+  format ("0.01") left a literal "1" in place of the last digit, so 468.27 became 468.31.
+
+**Português**
+- `str.tostring(preço, str.tostring(syminfo.mintick))`: o preço sai com as casas decimais do ativo. O mintick usado como formato
+  ("0.01") deixava um "1" no lugar do último dígito, e 468,27 virava 468.31.
+
 ## 1.0.2 — 2026-12-30
 Review of the whole language against the Pine Script® manual. Results of scripts and backtests may change.
 / Revisão da linguagem inteira contra o manual do Pine Script®. Resultados de scripts e backtests podem mudar.
