@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased / Ainda sem versão
+**English**
+- Live `request.security`: when a chart bar closes, the script reads the higher-timeframe candle of that bar. It used to read one
+  candle ahead whenever both closed together, so live results differed from the history.
+
+**Português**
+- `request.security` ao vivo: no fechamento de uma vela do gráfico, o script lê o candle do tempo maior daquela vela. Quando os dois
+  fechavam juntos, ele lia um candle adiantado, e o resultado ao vivo ficava diferente do histórico.
+
 ## 1.0.3 — 2026-12-31
 **English**
 - `str.tostring(price, str.tostring(syminfo.mintick))`: the price is written with the symbol's decimals. The tick size used as a
